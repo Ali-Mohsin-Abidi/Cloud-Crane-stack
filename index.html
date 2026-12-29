@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Cloud Crane Stack</title>
+  <title>SkyStack</title>
+  <link rel="icon" href="assets/favicon.svg" />
   <link rel="stylesheet" href="css/styles.css" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
-    <canvas id="game-canvas" aria-label="Cloud Crane Stack game canvas"></canvas>
+    <canvas id="game-canvas" aria-label="SkyStack game canvas"></canvas>
 
     <!-- Animated Cloud Loading Splash -->
     <div id="loading-screen" class="loading-screen" aria-live="polite">
+      <div class="dev-credit">Developed by Ali Mohsin Abidi</div>
       <div class="cloud-title-wrap">
         <div class="loading-cloud">
           <div class="cloud-puff p1"></div>
@@ -20,20 +22,11 @@
           <div class="cloud-puff p3"></div>
           <div class="cloud-puff p4"></div>
           <div class="cloud-title-content">
-            <div class="logo-crane-emblem" aria-hidden="true">
-              <span class="emblem-block b1"></span>
-              <span class="emblem-block b2"></span>
-              <span class="emblem-block b3"></span>
-            </div>
-            <div class="title-kicker">RETRO ARCADE STACKER</div>
-            <h1 class="game-logo">
-              <span class="logo-top">CLOUD</span>
-              <span class="logo-main">CRANE STACK</span>
-            </h1>
+            <h1 class="game-logo"><img src="assets/logo.svg" alt="SkyStack" style="width:min(280px,70vw)"></h1>
             <div class="loading-bar-track" aria-hidden="true">
               <div id="loading-bar-fill" class="loading-bar-fill"></div>
             </div>
-            <div id="loading-status" class="loading-status">LOADING...</div>
+            <div id="loading-status" class="loading-status">Building your skyline...</div>
             <button id="btn-start-play" class="btn btn-accent loading-play-btn hidden" type="button" aria-label="Tap 3 times to break and play">
               <span class="play-btn-label">PLAY</span>
               <span id="play-tap-hint" class="play-tap-hint">TAP 3× TO BREAK</span>
@@ -47,6 +40,7 @@
       </div>
     </div>
 
+    <!-- end splash -->
     <!-- Temporary Dev/Test Toolbar (controlled by TEST_MODE in js/main.js) -->
     <div id="test-toolbar" class="test-toolbar hidden" aria-label="Test controls">
       <button id="btn-test-toggle" class="test-toggle" type="button">TEST</button>
@@ -238,7 +232,7 @@
       <div class="rotate-card">
         <div class="rotate-icon" aria-hidden="true">↻</div>
         <div class="rotate-title">Rotate for Best View</div>
-        <p class="rotate-sub">Turn your phone sideways to play Cloud Crane Stack horizontally.</p>
+        <p class="rotate-sub">Turn your phone sideways to play SkyStack horizontally.</p>
         <button id="btn-dismiss-rotate" class="btn btn-primary rotate-dismiss" type="button">Play Anyway</button>
       </div>
     </div>
@@ -254,9 +248,12 @@
   <script src="js/audio.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/breakfx.js"></script>
   <script src="js/main.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
   <script src="js/guests.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/versus.js"></script>
+  <script type="module" src="js/online.js"></script>
 </body>
 </html>

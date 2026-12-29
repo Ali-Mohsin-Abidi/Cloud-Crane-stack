@@ -18,6 +18,7 @@
       baseWidth: 200,
       phase: "playing", // "playing" | "collapsing" | "gameover"
       paused: false,
+      locked: false, // Multiplayer countdown / finished-state input lock
       time: 0,
 
       // Progression & persistence
@@ -659,6 +660,7 @@
       computeBaseMetrics();
       game.phase = "playing";
       game.paused = false;
+      game.locked = false;
       game.score = 0;
       game.runCoins = 0;
       game.combo = 0;
@@ -748,7 +750,7 @@
     }
 
     function dropBlock() {
-      if (game.phase !== "playing" || game.paused) return;
+      if (game.phase !== "playing" || game.paused || game.locked) return;
       if (window.CloudSDK.isAdBusy()) return;
 
       // Input buffering: if previous block is still falling, queue the next drop briefly
@@ -892,6 +894,7 @@
       let newX = top.x;
 
       if (isPerfect) {
+        game.perfects = (game.perfects || 0) + 1;
         game.combo += 1;
         if (game.combo > game.bestCombo) game.bestCombo = game.combo;
 
@@ -1188,7 +1191,9 @@
       // Update falling block (snappy arcade gravity + gentle wind drift)
       if (game.fallingBlock) {
         const fb = game.fallingBlock;
-        fb.vy += 2450 * clampedDt;
+        fb.vy = Math.min(1500, fb.vy + 2450 * clampedDt); // terminal velocity
+        fb.angle = (fb.angle || 0) * Math.exp(-9 * clampedDt); // level out in the air
+        fb.squash = -0.3 * fb.vy / 1500; // stretch with speed
         fb.y += fb.vy * clampedDt;
         if (!fb.usedMagnet && Math.abs(game.wind) > 1) {
           fb.x += game.wind * clampedDt;

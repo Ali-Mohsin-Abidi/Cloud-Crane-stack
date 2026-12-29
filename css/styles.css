@@ -1147,3 +1147,30 @@ body {
     font-size: 14px;
   }
 }
+
+.dev-credit{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font:500 12px system-ui,sans-serif;color:#f8fafc;text-shadow:0 1px 3px #000c;animation:creditIn 1s ease both}
+@keyframes creditIn{from{opacity:0}to{opacity:1}}
+
+/* SkyStack loading art and play button */
+.loading-screen{background:#7b4fa8 url(../assets/loading.jpg) center/contain no-repeat}
+.cloud-puff,.loading-screen .game-logo,.title-kicker{display:none}
+.cloud-title-wrap{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
+.loading-cloud{background:none;box-shadow:none;animation:none;height:auto;min-height:0}
+.cloud-title-content{position:static;transform:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(320px,86vw)}
+.loading-status{color:#fff;text-shadow:0 1px 3px #000}
+.loading-play-btn:not(.hidden){width:100%;min-height:60px;border:3px solid #1e1b4b;border-radius:14px;background:linear-gradient(#ffd83d,#ff9a0a);color:#1e1b4b;box-shadow:0 6px 0 #7c2d12,0 10px 20px #0006}
+.loading-play-btn:active{translate:0 4px}
+.loading-play-btn .play-btn-label{font-size:26px;font-weight:900}
+
+.crack-line{display:none}
+.loading-play-btn.shatter{animation:none}
+
+.on-open{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;padding:12px 18px;font-weight:900;border-radius:12px;border:3px solid #1e1b4b;background:#ffd83d;color:#1e1b4b}
+.on-panel{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0f172acc}
+.on-panel[hidden],.on-bar[hidden]{display:none}
+.on-box{width:min(320px,90vw);max-height:90vh;overflow:auto;padding:18px;border-radius:16px;background:#fff;color:#1e1b4b;text-align:center;font-family:system-ui,sans-serif}
+.on-box input,.on-box select,.on-box button{width:100%;margin:5px 0;padding:10px;font-size:16px;border-radius:8px;border:2px solid #1e1b4b}
+.on-box button:disabled{opacity:.45}
+.on-bar{position:fixed;left:50%;translate:-50%;top:calc(64px + env(safe-area-inset-top,0px));z-index:16;padding:8px 14px;border-radius:10px;background:#1e1b4b;color:#fff;font:800 14px system-ui,sans-serif;white-space:nowrap}
+.on-bar.warn{background:#be123c}
+body.in-match #overlay-gameover,body.in-match #overlay-pause,body.in-match #overlay-continue,body.in-match #test-toolbar,body.in-match #btn-pause,body.in-match #btn-skins,body.in-match .on-open{display:none!important}

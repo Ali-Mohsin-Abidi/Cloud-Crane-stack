@@ -184,6 +184,12 @@
 
   function handleGameOver() {
     const g = engine.game;
+    // Online matches manage their own result screen; never interrupt them with single-player ads/continue UI.
+    if (document.body.classList.contains("in-match")) {
+      overlayContinue.classList.add("hidden");
+      overlayGameOver.classList.add("hidden");
+      return;
+    }
     const canAdContinue = !g.continueUsed && g.score >= 3 && window.CloudSDK.canOfferRewardedContinue();
     const canCoinContinue = !g.continueUsed && g.score >= 3 && engine.canContinueWithCoins();
 
@@ -391,6 +397,7 @@
     if (loadingDismissed) return;
     window.CloudAudio.unlock();
     playBreakHits += 1;
+    if (window.CloudBreak && !engine.game.reducedMotion) window.CloudBreak(btnStartPlay, playBreakHits);
 
     if (playBreakHits === 1) {
       window.CloudAudio.playSFX("slice");
@@ -429,7 +436,7 @@
         window.setTimeout(() => loadingScreen.classList.add("hidden"), 480);
       }
       engine.setPaused(false);
-    }, 260);
+    }, 650);
   }
 
   // Hovering mouse over the crow on the crane beam makes it startled-flap away!
@@ -678,7 +685,7 @@
   function runCloudLoader() {
     if (!loadingScreen || !loadingBarFill) return;
     let progress = 0;
-    const steps = ["STACKING CLOUDS...", "TUNING CRANE...", "WAKING CAT...", "READY!"];
+    const steps = ["Building your skyline...", "Tuning the crane...", "Waking the cat...", "Ready!"];
     const timer = window.setInterval(() => {
       progress = Math.min(100, progress + 18 + Math.random() * 14);
       loadingBarFill.style.width = `${Math.round(progress)}%`;

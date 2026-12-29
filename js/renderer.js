@@ -103,7 +103,48 @@
     return { clouds, stars, cityFar, cityNear, windStreaks, pedestrians };
   }
 
-  function drawBlockPattern(ctx, x, y, w, h, skin, palette) {
+  function drawBlockPattern(ctx, x, y, w, h, skin, p) {
+    const own = skin.pattern === "house" || skin.pattern === "windows";
+    if (!own || w < 18) drawMotif(ctx, x, y, w, h, skin, p);
+    else drawFacade(ctx, x, y, w, h, p, Math.max(0, skin.palettes.indexOf(p)));
+    // Shared depth: side light, cornice, ledge shadow
+    const g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, "rgba(255,255,255,.16)");
+    g.addColorStop(0.55, "rgba(255,255,255,0)");
+    g.addColorStop(1, "rgba(15,23,42,.24)");
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = p.top; ctx.fillRect(x - 1, y, w + 2, 3);
+    ctx.fillStyle = "rgba(15,23,42,.35)";
+    ctx.fillRect(x, y + 3, w, 2); ctx.fillRect(x, y + h - 2, w, 2);
+  }
+
+  // style 0: residential, 1: office, 2: skyscraper
+  function drawFacade(ctx, x, y, w, h, p, style) {
+    ctx.fillStyle = p.main; ctx.fillRect(x, y, w, h);
+    if (style === 0) {
+      ctx.fillStyle = "rgba(15,23,42,.13)";
+      for (let r = 7; r < h; r += 5) ctx.fillRect(x, y + r, w, 1);
+    }
+    const bay = [20, 15, 10][style];
+    const n = Math.max(1, Math.floor((w - 6) / bay));
+    const step = (w - 6) / n;
+    const ww = step - (style === 2 ? 3 : 5);
+    const wy = y + 7, wh = Math.max(4, h - (style === 2 ? 10 : 13));
+    for (let i = 0; i < n; i++) {
+      const wx = x + 3 + i * step + (step - ww) / 2;
+      const lit = (i * 7 + style * 3) % 5 < 2;
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
+      ctx.fillStyle = lit ? "#fde68a" : "#38638f"; ctx.fillRect(wx, wy, ww, wh);
+      ctx.fillStyle = "rgba(255,255,255,.45)";
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + ww * 0.6, wy);
+      ctx.lineTo(wx, wy + wh * 0.6); ctx.fill();
+      ctx.fillStyle = "#1e293b";
+      if (style !== 2) ctx.fillRect(wx + ww / 2 - 0.5, wy, 1, wh);
+      if (style === 0) { ctx.fillStyle = "#f8fafc"; ctx.fillRect(wx - 2, wy + wh + 1, ww + 4, 2); }
+    }
+  }
+
+  function drawMotif(ctx, x, y, w, h, skin, palette) {
     // Base fill
     ctx.fillStyle = palette.main;
     ctx.fillRect(x, y, w, h);
@@ -1784,6 +1825,7 @@
     const cityTheme = window.CloudSkins.getCityTheme(game.selectedCity);
     const altProgress = clamp(game.score / 45, 0, 1);
     drawSkyAndParallax(ctx, width, height, altProgress, bg, time, cityTheme);
+    if (window.CloudSpace) window.CloudSpace(ctx, width, height, altProgress, time);
     drawAmbientSkyExtras(ctx, width, height, altProgress, time, game);
     drawWindStreaks(ctx, width, height, game.wind || 0, bg, time);
 
