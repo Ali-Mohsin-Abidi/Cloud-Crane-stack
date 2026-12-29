@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cloud Crane Stack</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <canvas id="game-canvas" aria-label="Cloud Crane Stack game canvas"></canvas>
+
+    <!-- Animated Cloud Loading Splash -->
+    <div id="loading-screen" class="loading-screen" aria-live="polite">
+      <div class="cloud-title-wrap">
+        <div class="loading-cloud">
+          <div class="cloud-puff p1"></div>
+          <div class="cloud-puff p2"></div>
+          <div class="cloud-puff p3"></div>
+          <div class="cloud-puff p4"></div>
+          <div class="cloud-title-content">
+            <div class="logo-crane-emblem" aria-hidden="true">
+              <span class="emblem-block b1"></span>
+              <span class="emblem-block b2"></span>
+              <span class="emblem-block b3"></span>
+            </div>
+            <div class="title-kicker">RETRO ARCADE STACKER</div>
+            <h1 class="game-logo">
+              <span class="logo-top">CLOUD</span>
+              <span class="logo-main">CRANE STACK</span>
+            </h1>
+            <div class="loading-bar-track" aria-hidden="true">
+              <div id="loading-bar-fill" class="loading-bar-fill"></div>
+            </div>
+            <div id="loading-status" class="loading-status">LOADING...</div>
+            <button id="btn-start-play" class="btn btn-accent loading-play-btn hidden" type="button" aria-label="Tap 3 times to break and play">
+              <span class="play-btn-label">PLAY</span>
+              <span id="play-tap-hint" class="play-tap-hint">TAP 3× TO BREAK</span>
+              <svg id="play-crack-svg" class="play-crack-svg" viewBox="0 0 180 56" aria-hidden="true">
+                <path id="crack-1" class="crack-line hidden" d="M36 0 L52 18 L40 31 L62 56 M52 18 L74 26" />
+                <path id="crack-2" class="crack-line hidden" d="M138 0 L122 22 L144 36 L116 56 M122 22 L92 14 L82 32 L106 42 M40 31 L16 38" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Temporary Dev/Test Toolbar (controlled by TEST_MODE in js/main.js) -->
+    <div id="test-toolbar" class="test-toolbar hidden" aria-label="Test controls">
+      <button id="btn-test-toggle" class="test-toggle" type="button">TEST</button>
+      <div id="test-panel" class="test-panel hidden">
+        <button id="test-floors" class="test-btn" type="button">+5 Floors</button>
+        <button id="test-powerup" class="test-btn" type="button">Power-Up</button>
+        <button id="test-wind" class="test-btn" type="button">Wind</button>
+        <button id="test-coins" class="test-btn" type="button">+100 Coins</button>
+        <button id="test-fever" class="test-btn" type="button">Fever</button>
+        <button id="test-perfect" class="test-btn" type="button">Perfect</button>
+        <button id="test-reset" class="test-btn test-reset" type="button">Reset</button>
+        <button id="test-gameover" class="test-btn" type="button">Game Over</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hud" aria-live="polite">
+      <div class="hud-left">
+        <div class="stat-pill score-pill" title="Current Floor">
+          <span class="stat-label">SCORE</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill best-pill" title="Best Score">
+          <span class="stat-label">BEST</span>
+          <span id="hud-best" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill coin-pill" title="Coins">
+          <span class="coin-dot" aria-hidden="true"></span>
+          <span id="hud-coins" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div id="hud-powerups" class="hud-center">
+        <div id="active-powerup" class="powerup-badge hidden" aria-label="Active power-up">
+          <span id="active-powerup-icon" class="pu-icon"></span>
+          <span id="active-powerup-label" class="pu-label"></span>
+          <span id="active-powerup-count" class="pu-count">0</span>
+        </div>
+        <div id="safety-net-badge" class="powerup-badge safety hidden" aria-label="Safety Net active">
+          <span class="pu-icon">🛡</span>
+          <span class="pu-label">Net</span>
+          <span class="pu-count">1</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-skins" class="icon-btn" type="button" aria-label="Skins" title="Skins">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+          <span class="btn-text">Skins</span>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause (P)" title="Pause (P)">
+          <svg id="pause-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle floating transparent wind indicator (never overlaps crane/cat/crow) -->
+    <div id="wind-badge" class="wind-float hidden" aria-label="Wind">
+      <span id="wind-label">1 →</span>
+    </div>
+
+    <!-- Star-based Combo Meter & Fever Mode Countdown -->
+    <div id="combo-meter-wrap" class="combo-meter-wrap hidden" aria-live="polite">
+      <span class="combo-star" aria-hidden="true">★</span>
+      <div class="combo-meter-track">
+        <div id="combo-meter-fill" class="combo-meter-fill"></div>
+        <span class="meter-tick t1" aria-hidden="true"></span>
+        <span class="meter-tick t2" aria-hidden="true"></span>
+      </div>
+      <span id="combo-mult-badge" class="combo-mult-badge">×1</span>
+      <span id="fever-countdown" class="fever-countdown hidden">8.0s</span>
+    </div>
+
+    <!-- Combo pill floats below HUD left when active -->
+    <div id="combo-indicator" class="combo-indicator hidden">
+      <span id="combo-text">x2</span>
+      <span class="combo-sub">COMBO</span>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="overlay-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="panel">
+        <h2 id="pause-title" class="panel-title">Paused</h2>
+        <div class="toggle-grid">
+          <button id="toggle-music" class="toggle-row" type="button" aria-pressed="true">
+            <span>Music</span>
+            <span class="toggle-pill on">ON</span>
+          </button>
+          <button id="toggle-sfx" class="toggle-row" type="button" aria-pressed="true">
+            <span>SFX</span>
+            <span class="toggle-pill on">ON</span>
+          </button>
+          <button id="toggle-motion" class="toggle-row" type="button" aria-pressed="false">
+            <span>Reduce Shake &amp; Flashes</span>
+            <span class="toggle-pill off">OFF</span>
+          </button>
+        </div>
+        <div class="panel-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-pause-skins" class="btn btn-secondary" type="button">Skins</button>
+          <button id="btn-restart-pause" class="btn btn-ghost" type="button">Restart</button>
+        </div>
+        <p class="hint-line">Drop: Tap / Click / Space &bull; Pause: P</p>
+      </div>
+    </div>
+
+    <!-- Optional Rewarded Continue Offer (shown at most once per run, on cooldown, only when eligible) -->
+    <div id="overlay-continue" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="continue-title">
+      <div class="panel continue-panel">
+        <h2 id="continue-title" class="panel-title">Keep Climbing?</h2>
+        <p class="panel-sub">Restore your crane and continue from floor <strong id="continue-floor">0</strong>.</p>
+        <div class="continue-actions">
+          <button id="btn-continue-ad" class="btn btn-accent equal-btn hidden" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="currentColor" d="M8 5v14l11-7z"/>
+            </svg>
+            <span>Watch Video</span>
+          </button>
+          <button id="btn-continue-coins" class="btn btn-primary equal-btn" type="button">
+            <span class="coin-dot" aria-hidden="true"></span>
+            <span id="continue-coin-label">Continue (40)</span>
+          </button>
+          <button id="btn-continue-no" class="btn btn-secondary equal-btn" type="button">No thanks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-gameover" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="panel">
+        <div id="new-best-badge" class="new-best-badge hidden">NEW BEST!</div>
+        <h2 id="gameover-title" class="panel-title">Tower Complete</h2>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <span class="summary-label">Score</span>
+            <span id="go-score" class="summary-value">0</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Best</span>
+            <span id="go-best" class="summary-value">0</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Coins Earned</span>
+            <span id="go-coins" class="summary-value">+0</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Best Combo</span>
+            <span id="go-combo" class="summary-value">0</span>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button id="btn-retry" class="btn btn-primary" type="button">Play Again</button>
+          <button id="btn-go-skins" class="btn btn-secondary" type="button">Skins</button>
+        </div>
+        <p class="hint-line">Press Space or Tap Play Again</p>
+      </div>
+    </div>
+
+    <!-- Skins Overlay -->
+    <div id="overlay-skins" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="skins-title">
+      <div class="panel skins-panel">
+        <div class="skins-header">
+          <h2 id="skins-title" class="panel-title">Skins</h2>
+          <div class="stat-pill coin-pill">
+            <span class="coin-dot" aria-hidden="true"></span>
+            <span id="skins-coins" class="stat-value">0</span>
+          </div>
+          <button id="btn-close-skins" class="icon-btn" type="button" aria-label="Close skins">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29l6.3 6.3 6.29-6.3z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="skin-tabs" role="tablist">
+          <button id="tab-blocks" class="skin-tab active" type="button" role="tab" aria-selected="true">Blocks</button>
+          <button id="tab-cranes" class="skin-tab" type="button" role="tab" aria-selected="false">Cranes</button>
+          <button id="tab-cities" class="skin-tab" type="button" role="tab" aria-selected="false">Cities</button>
+        </div>
+        <div id="skins-grid" class="skins-grid"></div>
+      </div>
+    </div>
+
+    <!-- Gentle rotate hint for portrait phones (horizontal play recommended) -->
+    <div id="rotate-hint" class="rotate-hint" aria-live="polite">
+      <div class="rotate-card">
+        <div class="rotate-icon" aria-hidden="true">↻</div>
+        <div class="rotate-title">Rotate for Best View</div>
+        <p class="rotate-sub">Turn your phone sideways to play Cloud Crane Stack horizontally.</p>
+        <button id="btn-dismiss-rotate" class="btn btn-primary rotate-dismiss" type="button">Play Anyway</button>
+      </div>
+    </div>
+
+    <!-- Ad Input Blocker -->
+    <div id="ad-blocker" class="ad-blocker hidden" aria-hidden="true">
+      <div class="ad-spinner"></div>
+    </div>
+  </div>
+
+  <script src="js/skins.js"></script>
+  <script src="js/sdk.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+  <script src="js/guests.js"></script>
+  <script src="js/versus.js"></script>
+</body>
+</html>
